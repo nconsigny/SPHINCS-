@@ -4,13 +4,13 @@
 pragma solidity ^0.8.28;
 
 import "forge-std/Test.sol";
-import "../src/keccak/SPHINCs-C12Asm.sol";
+import "../src/SPHINCs-C12Asm.sol";
 
-/// @notice Verifier test for the migrated SPHINCs-C12Asm.sol — plain SPHINCS+
-///         (h=20, d=5, h'=4, a=7, k=20, w=8, l=46) now on the FIPS 205
-///         uncompressed 32-byte ADRS. Vectors come from script/spx_fips_signer.py
-///         (the FIPS twin of jardin_spx_signer.py). The legacy JARDIN-layout C12
-///         and its signer stay in legacy/ for the nconsigny/JARDIN repo.
+/// @notice Standalone verifier-only test for SPHINCs-C12Asm.sol — plain
+///         SPHINCS+ (h=20, d=5, h'=4, a=7, k=20, w=8, l=45) with the JARDIN
+///         32-byte ADRS convention.  The JARDIN hybrid-account integration
+///         (where this verifier is referenced as JardinSpxVerifier) lives in
+///         the separate nconsigny/JARDIN repo; this file only tests C12 itself.
 contract SphincsC12Test is Test {
     SPHINCs_C12Asm verifier;
 
@@ -25,7 +25,7 @@ contract SphincsC12Test is Test {
         verifier = new SPHINCs_C12Asm();
         string[] memory inputs = new string[](4);
         inputs[0] = "python3";
-        inputs[1] = "script/spx_fips_signer.py";
+        inputs[1] = "script/jardin_spx_signer.py";
         inputs[2] = vm.toString(SK);
         inputs[3] = vm.toString(MSG);
         bytes memory result = vm.ffi(inputs);
@@ -44,7 +44,7 @@ contract SphincsC12Test is Test {
     }
 
     function testC12VerifyValid() public view {
-        assertEq(cachedSig.length, 6592, "sig length");
+        assertEq(cachedSig.length, 6512, "sig length");
         assertTrue(
             _verifySilent(cachedSeed, cachedRoot, MSG, cachedSig),
             "C12 signature should be valid"
@@ -68,13 +68,7 @@ contract SphincsC12Test is Test {
     }
 
     function testC12RejectsShortSig() public {
-        bytes memory bad = new bytes(6591);
-        vm.expectRevert(bytes("Invalid sig length"));
-        verifier.verify(cachedSeed, cachedRoot, MSG, bad);
-    }
-
-    function testC12RejectsLegacy42ChainSigLength() public {
-        bytes memory bad = new bytes(6512);
+        bytes memory bad = new bytes(6511);
         vm.expectRevert(bytes("Invalid sig length"));
         verifier.verify(cachedSeed, cachedRoot, MSG, bad);
     }

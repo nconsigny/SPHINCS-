@@ -19,7 +19,7 @@ name: CI
 #   - leanSphincs-layered (EthLib's leanSPHINCS): the Python reference against EthLib's own
 #     vectors and the Lean known answer, the vendored and generated fixtures, and the verifier
 #     suites (leansphincs-layered);
-#   - the frozen legacy/ verifiers, which live outside the default forge test path
+#   - the frozen legacy/legacy/ verifiers, which live outside the default forge test path
 #     and so need an explicit job to be built and run at all.
 
 on:
@@ -27,7 +27,31 @@ on:
     branches: [main]
   pull_request:
 
+# Every job but the first runs the SPHINCs- prototype, which lives in legacy/ (its own Foundry
+# project; legacy/lib is a symlink to the root lib/).
+defaults:
+  run:
+    working-directory: legacy
+
 jobs:
+  # ── The canonical leanSphincs verifier, vendored from ethereum/lean-sphincs at 43aca8f:
+  #    upstream's own test (its signer's vectors, every bit of the calldata flipped, gas),
+  #    and the vendored files still hash to what upstream's gas.json records. ──
+  lean-sphincs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4    # no submodules: the verifier and its test import nothing
+      - uses: foundry-rs/foundry-toolchain@v1
+      - name: the vendored files are upstream's
+        run: |
+          python3 -c "import hashlib,json,sys; g=json.load(open('gas.json')); sys.exit(any(hashlib.sha256(open(f,'rb').read()).hexdigest()!=g[k] for f,k in (('src/LeanSphincs.sol','verifier_sha256'),('test/LeanSphincs.t.sol','test_sha256'))))"
+      - name: forge test
+        run: forge test -vv
+
   # ── C13 signer: fast unit tests + the previously-dead cross-impl oracle +
   #    WOTS+C / FORS+C reuse guards + the full-parameter sign (was #[ignore]d). ──
   rust-signer:
@@ -37,13 +61,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - name: cargo build (also builds the signer-c13 CLI used by the forge FFI fast path)
-        working-directory: signers/signer-wasm
+        working-directory: legacy/signers/signer-wasm
         run: cargo build --release
       - name: cargo test (cross_validate oracle, fors_reuse_poc, wots_reuse_poc)
-        working-directory: signers/signer-wasm
+        working-directory: legacy/signers/signer-wasm
         run: cargo test --release
       - name: cargo test --ignored (full-param C13 sign + full-height cross-impl checks)
-        working-directory: signers/signer-wasm
+        working-directory: legacy/signers/signer-wasm
         run: cargo test --release -- --ignored
 
   # ── Solidity verifiers + accounts. Sets up every FFI dependency so the full
@@ -62,18 +86,18 @@ jobs:
       - name: Python signer deps
         run: pip install eth-account eth-abi requests pycryptodome
       - name: Build C13 Rust signer CLI (fast path for the C13 FFI tests)
-        working-directory: signers/signer-wasm
+        working-directory: legacy/signers/signer-wasm
         run: cargo build --release
       - name: Build SLH-DSA-SHA2 C reference signer (FIPS oracle / fast signer backend)
         run: make -C signers/sphincsplus-128-24
       - name: Build leanSphincs-S Rust signer CLI (lssk, for the LeanSphincsS FFI tests)
-        working-directory: signers/leansphincs-s-keccak
+        working-directory: legacy/signers/leansphincs-s-keccak
         run: cargo build --release
       - name: Build leanSphincs-f Rust signer CLI (lsfk, for the LeanSphincsF FFI tests)
-        working-directory: signers/leansphincs-f-keccak
+        working-directory: legacy/signers/leansphincs-f-keccak
         run: cargo build --release
       - name: Build leanSphincs Rust signer CLI (lsk, for the LeanSphincs FFI tests)
-        working-directory: signers/leansphincs-keccak
+        working-directory: legacy/signers/leansphincs-keccak
         run: cargo build --release
       - name: forge build
         run: forge build
@@ -139,13 +163,13 @@ jobs:
       - name: Python deps
         run: pip install pycryptodome eth-abi
       - name: Build leanSphincs-23 Rust signer CLI (ls23k, for the crosscheck and the Forge FFI tests)
-        working-directory: signers/leansphincs23-keccak
+        working-directory: legacy/signers/leansphincs23-keccak
         run: cargo build --release
       - name: cargo test --release
-        working-directory: signers/leansphincs23-keccak
+        working-directory: legacy/signers/leansphincs23-keccak
         run: cargo test --release
       - name: cargo test (debug assertions and overflow checks on)
-        working-directory: signers/leansphincs23-keccak
+        working-directory: legacy/signers/leansphincs23-keccak
         run: cargo test
       - name: Rust vs Python crosscheck (byte for byte, plus the spec-literal recomputation)
         run: python3 signers/leansphincs23-keccak/crosscheck.py --jobs 4
@@ -216,13 +240,13 @@ jobs:
       - name: Python deps
         run: pip install pycryptodome eth-abi
       - name: Build leanSphincs-S Rust signer CLI (lssk, for the crosscheck and the Forge FFI tests)
-        working-directory: signers/leansphincs-s-keccak
+        working-directory: legacy/signers/leansphincs-s-keccak
         run: cargo build --release
       - name: cargo test --release
-        working-directory: signers/leansphincs-s-keccak
+        working-directory: legacy/signers/leansphincs-s-keccak
         run: cargo test --release
       - name: cargo test (debug assertions and overflow checks on)
-        working-directory: signers/leansphincs-s-keccak
+        working-directory: legacy/signers/leansphincs-s-keccak
         run: cargo test
       - name: Rust vs Python crosscheck (byte for byte, plus the spec-literal recomputation)
         run: python3 signers/leansphincs-s-keccak/crosscheck.py --jobs 4
@@ -298,13 +322,13 @@ jobs:
       - name: Python deps
         run: pip install pycryptodome eth-abi
       - name: Build leanSphincs-f Rust signer CLI (lsfk, for the crosscheck and the Forge FFI tests)
-        working-directory: signers/leansphincs-f-keccak
+        working-directory: legacy/signers/leansphincs-f-keccak
         run: cargo build --release
       - name: cargo test --release
-        working-directory: signers/leansphincs-f-keccak
+        working-directory: legacy/signers/leansphincs-f-keccak
         run: cargo test --release
       - name: cargo test (debug assertions and overflow checks on)
-        working-directory: signers/leansphincs-f-keccak
+        working-directory: legacy/signers/leansphincs-f-keccak
         run: cargo test
       - name: Rust vs Python crosscheck (byte for byte, plus the spec-literal recomputation)
         run: python3 signers/leansphincs-f-keccak/crosscheck.py --jobs 4
@@ -378,13 +402,13 @@ jobs:
       - name: Python deps
         run: pip install pycryptodome eth-abi
       - name: Build leanSphincs Rust signer CLI (lsk, for the crosscheck and the Forge FFI tests)
-        working-directory: signers/leansphincs-keccak
+        working-directory: legacy/signers/leansphincs-keccak
         run: cargo build --release
       - name: cargo test --release
-        working-directory: signers/leansphincs-keccak
+        working-directory: legacy/signers/leansphincs-keccak
         run: cargo test --release
       - name: cargo test (debug assertions and overflow checks on)
-        working-directory: signers/leansphincs-keccak
+        working-directory: legacy/signers/leansphincs-keccak
         run: cargo test
       - name: Rust vs Python crosscheck (byte for byte, plus the spec-literal recomputation)
         run: python3 signers/leansphincs-keccak/crosscheck.py --jobs 4
@@ -487,7 +511,7 @@ jobs:
           make -C signers/sphincsplus-128-24
           make -C signers/jardin-keccak-128-24
       - name: Build leanSphincs-23 Rust signer CLI (ls23k, for the LeanSphincs23 FFI tests)
-        working-directory: signers/leansphincs23-keccak
+        working-directory: legacy/signers/leansphincs23-keccak
         run: cargo build --release
       - name: forge build
         run: forge build
@@ -513,12 +537,12 @@ jobs:
         with:
           node-version: '22'
       - name: Install + patch noble (pinned versions, build/ regenerated)
-        working-directory: signers/noble-slh-dsa
+        working-directory: legacy/signers/noble-slh-dsa
         run: npm ci && node patch-noble.mjs
       - name: Build REDUCED-parameter C reference signer (h=18, a=10)
         run: make -C signers/sphincsplus-128-24 clean && make -C signers/sphincsplus-128-24 CFLAGS="-O3 -std=c99 -I. -DSPX_FULL_HEIGHT=18 -DSPX_FORS_HEIGHT=10"
       - name: noble vs C bit-exact parity at the reduced params
-        working-directory: signers/noble-slh-dsa
+        working-directory: legacy/signers/noble-slh-dsa
         run: |
           SEED=$(node -e "process.stdout.write('11'.repeat(48))")
           OPTRAND=$(node -e "process.stdout.write('00'.repeat(16))")

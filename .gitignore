@@ -12,7 +12,7 @@ __pycache__/
 .env
 
 # Local SPHINCS+ keypair state (public key only, but deployment-specific)
-script/.sphincs_keypair_*.json
+legacy/script/.sphincs_keypair_*.json
 
 
 # venv python
@@ -26,52 +26,52 @@ broadcast/
 .ralph/
 
 # Frame deployment state (chain-specific)
-script/.frame_*_deploy.json
-script/.jardin_ethrex.json
-script/.jardin_state.json
-script/.jardinero_ethrex.json
-script/.jardinero_addresses.json
-script/.jardinero_state.json
-script/.jardinero_vh_state.json
-script/.jardin_spx_addresses.json
-script/.jardin_spx_state.json
-script/.slhdsa_128_24_addresses.json
-script/.c13_addresses.json
-script/.c13_*_keypair.json
-# leanSphincs-layered key files (magic LS-LYKEY + the 32-byte seed: secret)
-script/.leansphincs_layered_*.key
 legacy/script/.frame_*_deploy.json
+legacy/script/.jardin_ethrex.json
+legacy/script/.jardin_state.json
+legacy/script/.jardinero_ethrex.json
+legacy/script/.jardinero_addresses.json
+legacy/script/.jardinero_state.json
+legacy/script/.jardinero_vh_state.json
+legacy/script/.jardin_spx_addresses.json
+legacy/script/.jardin_spx_state.json
+legacy/script/.slhdsa_128_24_addresses.json
+legacy/script/.c13_addresses.json
+legacy/script/.c13_*_keypair.json
+# leanSphincs-layered key files (magic LS-LYKEY + the 32-byte seed: secret)
+legacy/script/.leansphincs_layered_*.key
+legacy/legacy/script/.frame_*_deploy.json
 
 # Visualization (node_modules etc.)
-visual/*/node_modules/
-visual/*/dist/
+legacy/visual/*/node_modules/
+legacy/visual/*/dist/
 
 # Codex/agent state
 .codex
 
 # sphincsplus C fork build artifacts
-signers/sphincsplus-128-24/*.o
-signers/sphincsplus-128-24/*.d
-signers/sphincsplus-128-24/slhdsa-sha2-128-24
-signers/sphincsplus-128-24/.cache/
-signers/sphincsplus-128-24/__pycache__/
+legacy/signers/sphincsplus-128-24/*.o
+legacy/signers/sphincsplus-128-24/*.d
+legacy/signers/sphincsplus-128-24/slhdsa-sha2-128-24
+legacy/signers/sphincsplus-128-24/.cache/
+legacy/signers/sphincsplus-128-24/__pycache__/
 
 # jardin-keccak C fork build artifacts
-signers/jardin-keccak-128-24/*.o
-signers/jardin-keccak-128-24/*.d
-signers/jardin-keccak-128-24/jardin-keccak-128-24
-signers/jardin-keccak-128-24/.cache/
-signers/jardin-keccak-128-24/__pycache__/
+legacy/signers/jardin-keccak-128-24/*.o
+legacy/signers/jardin-keccak-128-24/*.d
+legacy/signers/jardin-keccak-128-24/jardin-keccak-128-24
+legacy/signers/jardin-keccak-128-24/.cache/
+legacy/signers/jardin-keccak-128-24/__pycache__/
 
 # Rust/WASM build artifacts
-signers/signer-wasm/target/
-signers/signer-wasm/pkg/
-signers/leansphincs23-keccak/target/
-verity/.lake/
-verity-framework/
+legacy/signers/signer-wasm/target/
+legacy/signers/signer-wasm/pkg/
+legacy/signers/leansphincs23-keccak/target/
+legacy/verity/.lake/
+legacy/verity-framework/
 
 .claude/
 .mcp.json
-NIST.FIPS.205.*
+legacy/NIST.FIPS.205.*
 jardin_stderr.txt
 
