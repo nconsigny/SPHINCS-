@@ -43,8 +43,8 @@ The scheme is under audit and the verifier may still change. Take parameters, ga
 repository, not from here.
 
 A pre-audit build of the verifier (upstream `43aca8f`) is deployed on Sepolia at
-[`0x04FA426Ffb1c0c99810E087dbc11d67BE7F3363d`](https://sepolia.etherscan.io/address/0x04FA426Ffb1c0c99810E087dbc11d67BE7F3363d),
-from [nconsigny/lean-account](https://github.com/nconsigny/lean-account). Upstream has changed the verifier since.
+[`0x04FA426Ffb1c0c99810E087dbc11d67BE7F3363d`](https://sepolia.etherscan.io/address/0x04FA426Ffb1c0c99810E087dbc11d67BE7F3363d).
+Upstream has changed the verifier since.
 
 ## legacy/
 

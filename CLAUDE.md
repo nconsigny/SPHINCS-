@@ -8,7 +8,7 @@ quoting its gas figures. The root README holds:
 
 - a short account of SPHINCs- and the link to its ethresear.ch post;
 - a link to the canonical scheme;
-- the Sepolia address of a pre-audit build (upstream `43aca8f`, deployed from nconsigny/lean-account).
+- the Sepolia address of a pre-audit build (upstream `43aca8f`).
 
 ## `legacy/`: the SPHINCs- prototype, frozen
 
