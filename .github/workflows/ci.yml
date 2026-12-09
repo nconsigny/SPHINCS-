@@ -27,31 +27,13 @@ on:
     branches: [main]
   pull_request:
 
-# Every job but the first runs the SPHINCs- prototype, which lives in legacy/ (its own Foundry
+# Every job runs the SPHINCs- prototype, which lives in legacy/ (its own Foundry
 # project; legacy/lib is a symlink to the root lib/).
 defaults:
   run:
     working-directory: legacy
 
 jobs:
-  # ── The canonical leanSphincs verifier, vendored from ethereum/lean-sphincs at 43aca8f:
-  #    upstream's own test (its signer's vectors, every bit of the calldata flipped, gas),
-  #    and the vendored files still hash to what upstream's gas.json records. ──
-  lean-sphincs:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: .
-    steps:
-      - uses: actions/checkout@v4    # no submodules: the verifier and its test import nothing
-      - uses: foundry-rs/foundry-toolchain@v1
-      - name: the vendored files are upstream's
-        run: |
-          python3 -c "import hashlib,json,sys; g=json.load(open('gas.json')); sys.exit(any(hashlib.sha256(open(f,'rb').read()).hexdigest()!=g[k] for f,k in (('src/LeanSphincs.sol','verifier_sha256'),('test/LeanSphincs.t.sol','test_sha256'))))"
-      - name: forge test
-        run: forge test -vv
-
   # ── C13 signer: fast unit tests + the previously-dead cross-impl oracle +
   #    WOTS+C / FORS+C reuse guards + the full-parameter sign (was #[ignore]d). ──
   rust-signer:

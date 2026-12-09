@@ -1,7 +1,7 @@
 # SPHINCs- — post-quantum signature verifiers for Ethereum
 
-> **Frozen. SPHINCs- is now [ethereum/lean-sphincs](https://github.com/ethereum/lean-sphincs)**, and the canonical
-> verifier is at the [repository root](../README.md). This directory is the SPHINCs- repository as it stood at
+> **Frozen. SPHINCs- is now [ethereum/lean-sphincs](https://github.com/ethereum/lean-sphincs)** (see the
+> [repository root](../README.md)). This directory is the SPHINCs- repository as it stood at
 > `61b63f1`, moved here unchanged and kept for reference and reproducibility. It is its own Foundry project: run every
 > command below from `legacy/` (`legacy/lib` links to the root `lib/`). Paths in this README are relative to
 > `legacy/`; the `legacy/` it mentions is now `legacy/legacy/`.

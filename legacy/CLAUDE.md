@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 > **This directory is frozen.** SPHINCs- moved to [ethereum/lean-sphincs](https://github.com/ethereum/lean-sphincs);
-> the repository root holds only the canonical leanSphincs verifier (see `../CLAUDE.md`). Everything below describes
+> see `../CLAUDE.md`. Everything below describes
 > the prototype as it stood at `61b63f1`. Its paths are relative to `legacy/`, and every command runs from `legacy/`.
 > The `legacy/` it mentions is `legacy/legacy/`. Only change this tree to keep it building or reproducible.
 

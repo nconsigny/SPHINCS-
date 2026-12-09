@@ -27,9 +27,6 @@ licensing and authorship:
 
   - lib/forge-std, lib/openzeppelin-contracts, lib/account-abstraction
       vendored dependencies; see each directory's own LICENSE file.
-  - src/LeanSphincs.sol, test/LeanSphincs.t.sol, script/sphincs.py, gas.json
-      from ethereum/lean-sphincs (Tom Wambsgans), MIT OR Apache-2.0; see
-      licenses/lean-sphincs-LICENSE-MIT and licenses/lean-sphincs-LICENSE-APACHE.
   - legacy/signers/sphincsplus-128-24, legacy/signers/jardin-keccak-128-24
       forks of the SPHINCS+ reference implementation; see LICENSE.upstream.
   - legacy/signers/slhvk-sha2-128-24

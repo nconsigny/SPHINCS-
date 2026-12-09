@@ -1,8 +1,7 @@
-# SPHINCs- → leanSphincs
+# SPHINCs- → leanSPHINCS
 
 > **SPHINCs- is now [ethereum/lean-sphincs](https://github.com/ethereum/lean-sphincs).** Development continues there.
-> This repository keeps the canonical leanSphincs verifier, vendored unchanged, and the SPHINCs- research prototype
-> it grew out of, frozen in [`legacy/`](legacy/).
+> This repository keeps the SPHINCs- research prototype that led to it, frozen in [`legacy/`](legacy/).
 >
 > Not audited. Do not use with real funds.
 
@@ -27,67 +26,25 @@ The prototype explored many variants:
 - several leanSphincs prototypes;
 - ERC-4337 and EIP-8141 accounts, and post-quantum Safe owners.
 
-That work converged on one scheme, leanSphincs, now specified, proved and maintained in
-[ethereum/lean-sphincs](https://github.com/ethereum/lean-sphincs).
+That work converged on one scheme, leanSPHINCS.
 
-## The canonical variant: leanSphincs
+## The canonical variant: leanSPHINCS
 
-FORS under a three-layer hypertree of WOTS+C keys, with Keccak-256 and 18-byte hashes. Its security is proved in
-Lean 4 upstream. Parameters as listed on [sphincs.art](https://sphincs.art/shipping-7d476705a2b6a3e8/):
+[ethereum/lean-sphincs](https://github.com/ethereum/lean-sphincs) holds the scheme. Its specification is in Lean 4,
+which also proves its security, and the repository has a reference EVM verifier and a Python signer. In short:
 
-| | |
-|---|---|
-| Security | 143 bits |
-| Hypertree | h = 28 = 18 + 5 + 5 (top first) |
-| FORS | k = 16, a = 10 |
-| WOTS+C | v = 36 chains, w = 16, target sum T = 340 |
-| Hash | Keccak-256, 18-byte values |
-| Signature | 5,646 bytes |
-| Message | 36 bytes (`m0` 32 bytes, `m1` 4 bytes) |
-| Verification | 829 Keccak-f permutations; 84,719 execution gas (upstream `gas.json`) |
+- FORS k = 16, a = 10;
+- a hypertree of WOTS+C keys, h = 18 + 5 + 5, with v = 36, w = 16, T = 340;
+- Keccak-256 with 18-byte hashes;
+- 143-bit security;
+- a 5,646-byte signature.
 
-Lifetimes, from sphincs.art:
+The scheme is under audit and the verifier may still change. Take parameters, gas and signature limits from that
+repository, not from here.
 
-| | Standard users (Ledger Nano S+, Trezor Safe 3, phone) | Automated users (laptop) |
-|---|---|---|
-| Key | top tree pruned to 2^10 WOTS keys | all 2^18 top leaves |
-| At 143 bits | 300K signatures | 32M signatures |
-| At 128 bits | 1.9M signatures | 230M signatures |
-| At 100 bits | 14M signatures | 2.2B signatures |
-| Key generation | 40 s | 270 ms |
-| Signing | 5.5 s | 143 µs |
-
-### Files
-
-All four are byte-for-byte copies from [ethereum/lean-sphincs](https://github.com/ethereum/lean-sphincs) at
-`43aca8f8c6ef488fd64a145f3f58e9a55833702d`, taken from its `evm/` directory:
-
-| File | Upstream | |
-|---|---|---|
-| [`src/LeanSphincs.sol`](src/LeanSphincs.sol) | `evm/src/LeanSphincs.sol` | the verifier: `verify(bytes32 P, bytes32 root, bytes32 m0, bytes32 m1, bytes sig) → bool` |
-| [`test/LeanSphincs.t.sol`](test/LeanSphincs.t.sol) | `evm/test/LeanSphincs.t.sol` | upstream's test: reference-signer vectors, every calldata bit flipped, gas |
-| [`script/sphincs.py`](script/sphincs.py) | `evm/sphincs.py` | upstream's Python signer, used to generate the test vectors |
-| [`gas.json`](gas.json) | `evm/gas.json` | gas measurements, plus the SHA-256 of the verifier and of its test |
-
-Do not edit them here: change them upstream and copy them again. `foundry.toml` uses upstream's compiler settings
-(solc 0.8.33, via-IR, 1,000,000 optimizer runs, Cancun).
-
-```sh
-forge test    # 26 tests, no dependencies
-python3 -c "import hashlib,json; g=json.load(open('gas.json')); print(all(hashlib.sha256(open(f,'rb').read()).hexdigest()==g[k] for f,k in (('src/LeanSphincs.sol','verifier_sha256'),('test/LeanSphincs.t.sol','test_sha256'))))"
-```
-
-### Deployment (Sepolia)
-
-| Contract | Address | Transaction |
-|---|---|---|
-| LeanSphincs | [`0x04FA426Ffb1c0c99810E087dbc11d67BE7F3363d`](https://sepolia.etherscan.io/address/0x04FA426Ffb1c0c99810E087dbc11d67BE7F3363d) | [`0x01fac0ef…2b0`](https://sepolia.etherscan.io/tx/0x01fac0ef37033080ee95095988d3de2133206e37042dd3b2701182bb623032b0) (block 12,299,289, 2026-12-09) |
-
-- **Deployment:** deployed from [nconsigny/lean-account](https://github.com/nconsigny/lean-account) through the
-  deterministic CREATE2 deployer.
-- **Reproducibility:** `forge build` here reproduces the on-chain code byte for byte, metadata included.
-  `foundry.toml` pins lean-account's remappings for that reason.
-- **Use from an account:** lean-account holds an ERC-4337 account that verifies with it.
+A pre-audit build of the verifier (upstream `43aca8f`) is deployed on Sepolia at
+[`0x04FA426Ffb1c0c99810E087dbc11d67BE7F3363d`](https://sepolia.etherscan.io/address/0x04FA426Ffb1c0c99810E087dbc11d67BE7F3363d),
+from [nconsigny/lean-account](https://github.com/nconsigny/lean-account). Upstream has changed the verifier since.
 
 ## legacy/
 
@@ -106,5 +63,4 @@ The previously frozen verifiers (C6, C8, the JARDIN-layout originals, leanSphinc
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The four files from ethereum/lean-sphincs are MIT OR Apache-2.0 (© Tom Wambsgans);
-their notices are in [`licenses/`](licenses/).
+MIT, see [LICENSE](LICENSE).
