@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# SPDX-FileCopyrightText: 2026 Nicolas Consigny <nicolas@ethereum.org>
+# SPDX-FileCopyrightText: 2026 Nicolas Consigny
 """Vendor EthLib's leanSPHINCS test vectors (CC0) into one JSON fixture.
 
     python3 script/ethlib_sphincs_fixture.py <ethlib-checkout> [-o test/fixtures/leansphincs-layered-ethlib.json]

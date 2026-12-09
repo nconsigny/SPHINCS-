@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// SPDX-FileCopyrightText: 2026 Nicolas Consigny <nicolas@ethereum.org>
+// SPDX-FileCopyrightText: 2026 Nicolas Consigny
 
 pragma solidity ^0.8.28;
 

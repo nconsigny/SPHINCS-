@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// SPDX-FileCopyrightText: 2026 Nicolas Consigny <nicolas@ethereum.org>
+// SPDX-FileCopyrightText: 2026 Nicolas Consigny
 
 //! `lsk`: the leanSphincs-keccak signer (the proposal at its own parameters), for the Forge FFI tests and the
 //! cross-checks, and the one-signer tiers.

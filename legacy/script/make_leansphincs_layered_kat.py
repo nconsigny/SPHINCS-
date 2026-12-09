@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# SPDX-FileCopyrightText: 2026 Nicolas Consigny <nicolas@ethereum.org>
+# SPDX-FileCopyrightText: 2026 Nicolas Consigny
 """Regenerate test/fixtures/leansphincs-layered-keccak-kat.json, the fixture test/LeanSphincsLayeredTest.t.sol
 and test/SphincsAccountLeanSphincsLayeredTest.t.sol read.
 

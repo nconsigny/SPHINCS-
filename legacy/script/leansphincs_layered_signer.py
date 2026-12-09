@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# SPDX-FileCopyrightText: 2026 Nicolas Consigny <nicolas@ethereum.org>
+# SPDX-FileCopyrightText: 2026 Nicolas Consigny
 """leanSPHINCS, layered key for 2^30 signatures, over Keccak-256: a Python reference.
 
 The normative specification is EthLib's Lean module `EthLib/Cryptography/Sphincs/`
